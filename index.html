@@ -115,8 +115,9 @@ button{font:inherit}
     </div>
     <div class="mvis">
       <h3>Độ dài bước theo độ lớn gradient</h3>
-      <p class="sub" style="font-size:14px">Kéo thanh trượt: bước của SGD tỉ lệ với gradient, bước của Adam gần như cố định ở α.</p>
+      <p class="sub" style="font-size:14px">Kéo |g|: bước của SGD tỉ lệ với gradient, bước của Adam gần như cố định ở α. Tăng ε: khi |g| ≪ ε, các phương pháp adaptive trở lại giống SGD (Remark 4.6).</p>
       <div class="ctl"><label for="gs">|g|</label><input type="range" id="gs" min="-4" max="2" step="0.25" value="0"><span class="lrv" id="gsv"></span></div>
+      <div class="ctl"><label for="es">ε</label><input type="range" id="es" min="-8" max="0" step="1" value="-8"><span class="lrv" id="esv"></span></div>
       <div class="steps2" id="steps2"></div>
       <div class="badges"><span><b>7/7</b> cấu hình khớp torch.optim</span><span>sai khác lớn nhất <b>1.1×10⁻¹⁵</b></span><span>float64 · 200 bước · có weight decay</span></div>
     </div>
@@ -125,26 +126,80 @@ button{font:inherit}
 
 <style>
 .contrib{background:var(--deep)}
-.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:28px}
-.cc{background:var(--panel);border-radius:14px;padding:20px}
-.cc .n{font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+@media(max-width:1000px){.cg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cg{grid-template-columns:minmax(0,1fr)}}
+.cc{background:var(--panel);border-radius:14px;padding:20px;border-top:3px solid var(--t,var(--teal))}
+.cc .n{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--t,var(--teal))}
 .cc .n small{font-size:.5em;font-weight:500;color:var(--mute)}
+.cc .tg{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .cc h3{font-size:16px;margin:12px 0 6px}
 .cc p{color:var(--mute);font-size:14px}
-.src{color:var(--mute);font-size:14px;margin-top:16px}
+.cmp{margin-top:34px;background:var(--panel);border-radius:16px;padding:6px 0;overflow-x:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+.cmp th{text-align:left;color:var(--mute);font-weight:500;font-size:13px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cmp td{padding:14px 18px;border-bottom:1px solid #22364d;vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+.cmp td:nth-child(2){color:var(--mute);width:30%}
+.cmp td:nth-child(3) b{color:var(--teal);font-weight:700}
+.cmp .no{color:#5d7590}
+.cmp h3{font-size:18px;padding:16px 18px 4px}
 </style>
 <section class="band contrib" id="added">
   <div class="wrap">
-    <h2>Đóng góp ngoài hai paper gốc</h2>
-    <p class="sub">Kingma &amp; Ba đề xuất Adam; Wilson et al. chỉ ra các phương pháp adaptive có thể generalise kém hơn SGD. Project bổ sung phân tích lý thuyết và kiểm chứng định lượng.</p>
+    <h2>Đóng góp của nhóm</h2>
+    <p class="sub">Kingma &amp; Ba đề xuất Adam; Wilson et al. chỉ ra các phương pháp adaptive có thể generalise kém hơn SGD. Nhóm cài đặt lại toàn bộ, bổ sung các kết quả lý thuyết và kiểm chứng từng kết quả bằng thực nghiệm.</p>
     <div class="cg">
-      <div class="cc"><div class="n"><span class="k">496.9</span> <small>vs</small> 497</div><h3>Luật thoát điểm yên ngựa</h3><p>Dự đoán số bước SGD cần thêm khi độ lệch ban đầu giảm 100 lần, khớp với kết quả đo.</p></div>
-      <div class="cc"><div class="n"><span class="k">1.35</span><small>×10⁻³</small></div><h3>Giới hạn ổn định Nesterov</h3><p>Giải thích khoảng learning rate hẹp mà SGD hội tụ được trên Rosenbrock.</p></div>
-      <div class="cc"><div class="n"><span class="k">0.836</span> <small>vs</small> 0.841</div><h3>Công thức đóng cho nghiệm của SGD</h3><p>Chứng minh các phương pháp adaptive nằm trên tia sign(Xᵀy), kể cả AdamW, và tính trước nghiệm của SGD.</p></div>
-      <div class="cc"><div class="n"><span class="c">9.7</span> <small>λ_max</small></div><h3>Sharpness và norm của trọng số</h3><p>AdamW có λ_max thấp nhất nhưng không đạt accuracy cao nhất; với BatchNorm, λ_max phụ thuộc norm của trọng số.</p></div>
-      <div class="cc"><div class="n"><span class="c">−6.5</span> <small>điểm</small></div><h3>Ablation</h3><p>Tắt augmentation ảnh hưởng lớn hơn mọi chênh lệch giữa các optimizer và đảo thứ hạng SGD–Adam.</p></div>
+      <div class="cc"><span class="tg">Cài đặt</span><div class="n">1.1<small>×10⁻¹⁵</small></div><h3>Năm optimizer từ đầu</h3><p>Viết chung một dạng cập nhật, khớp torch.optim ở cả 7 cấu hình kiểm tra, có unit test.</p></div>
+      <div class="cc"><span class="tg">Lý thuyết</span><div class="n">496.9 <small>vs</small> 497</div><h3>Luật thoát điểm yên ngựa</h3><p>Dự đoán số bước SGD cần thêm khi độ lệch ban đầu giảm 100 lần; công thức riêng cho Adagrad (∝ 1/α²) và Adam (∝ 1/α).</p></div>
+      <div class="cc"><span class="tg">Lý thuyết</span><div class="n">1.35<small>×10⁻³</small></div><h3>Giới hạn ổn định Nesterov</h3><p>Từ tiêu chuẩn Jury: giải thích vì sao SGD chỉ hội tụ trong một khoảng learning rate hẹp trên Rosenbrock.</p></div>
+      <div class="cc"><span class="tg">Lý thuyết</span><div class="n">0.836 <small>vs</small> 0.841</div><h3>Công thức đóng cho nghiệm SGD</h3><p>Tính trước trọng số SGD hội tụ tới trong bài Wilson; chứng minh AdamW cũng nằm trên tia sign(Xᵀy).</p></div>
+      <div class="cc" style="--t:var(--gold)"><span class="tg">Thực nghiệm</span><div class="n">8/19 <small>vs</small> 3/19</div><h3>Độ bền theo learning rate</h3><p>Quét 19 learning rate trên Rosenbrock: Adam hội tụ ở 8 giá trị, SGD ở 3, Adagrad ở 1, RMSProp không hội tụ.</p></div>
+      <div class="cc" style="--t:var(--gold)"><span class="tg">Thực nghiệm</span><div class="n">20 <small>dataset</small></div><h3>Tái lập Wilson et al.</h3><p>SGD 0% test error, adaptive 12.2% ± 1.1%, sát giá trị lý thuyết 12.5%.</p></div>
+      <div class="cc" style="--t:var(--coral)"><span class="tg">Phân tích</span><div class="n">9.7 <small>λ_max</small></div><h3>Sharpness và norm trọng số</h3><p>AdamW phẳng nhất nhưng không chính xác nhất; với BatchNorm, λ_max tỉ lệ nghịch với bình phương norm (Lemma 4.10).</p></div>
+      <div class="cc" style="--t:var(--coral)"><span class="tg">Ablation</span><div class="n">−6.5 <small>điểm</small></div><h3>Augmentation, ε, weight decay</h3><p>Tắt augmentation ảnh hưởng lớn hơn mọi chênh lệch giữa các optimizer; bỏ weight decay làm norm tăng gần 7 lần.</p></div>
     </div>
-    <p class="src">Năm optimizer được cài đặt từ đầu, sai khác so với PyTorch ≈10⁻¹⁵.</p>
+
+    <div class="cmp">
+      <h3>So với hai paper gốc</h3>
+      <table>
+        <thead><tr><th>Chủ đề</th><th>Paper gốc</th><th>Nhóm làm thêm</th></tr></thead>
+        <tbody>
+          <tr><td>Thuật toán</td><td>Kingma &amp; Ba đề xuất Adam và đưa ra cận regret.</td><td>Cài <b>5 optimizer</b> từ đầu, kiểm tra với PyTorch; tính bất biến theo thang gradient (Prop 4.1); vai trò của ε (Remark 4.6); ví dụ Adam không hội tụ của Reddi et al. (Theorem 4.12).</td></tr>
+          <tr><td>Bài toán Wilson</td><td>Wilson et al. dựng bài toán, chứng minh nghiệm adaptive nằm trên tia sign(Xᵀy).</td><td>Chứng minh lại và mở rộng cho <b>AdamW</b>; <b>công thức đóng</b> cho nghiệm SGD (Prop 4.9); tái lập trên 20 dataset.</td></tr>
+          <tr><td>Điểm yên ngựa</td><td class="no">—</td><td><b>Luật thoát</b> cho SGD, Adagrad, Adam (Prop 4.4, 4.5), đo trên 6 độ lệch × 3 learning rate.</td></tr>
+          <tr><td>Learning rate</td><td class="no">—</td><td><b>Giới hạn ổn định</b> Nesterov (Prop 4.3); quét 19 learning rate trên Rosenbrock; chọn learning rate cho CIFAR-10 trên tập validation.</td></tr>
+          <tr><td>CIFAR-10</td><td>Cả hai paper có thí nghiệm CIFAR-10 với mạng CNN/VGG.</td><td>ResNet-18 có BatchNorm, 5 optimizer, đo thêm <b>generalisation gap, λ_max, norm trọng số</b>; giải thích λ_max bằng tính bất biến thang của BatchNorm (Lemma 4.10).</td></tr>
+          <tr><td>Ablation</td><td class="no">—</td><td><b>4 ablation</b>: ε = 0.1, bỏ augmentation (Adam và SGD), bỏ weight decay để tách coupled và decoupled decay.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.lrg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:28px}
+@media(max-width:900px){.lrg{grid-template-columns:minmax(0,1fr)}}
+.lrb{background:var(--deep);border-radius:16px;padding:20px}
+.lrb h3{font-size:17px;margin-bottom:14px}
+.hm{display:grid;gap:4px}
+.hm .r{display:grid;grid-template-columns:7.5em repeat(var(--n),minmax(0,1fr)) 3.4em;gap:3px;align-items:center;font-size:13px}
+.hm .r>i{height:30px;border-radius:4px;background:#16283f;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#06202a;font-variant-numeric:tabular-nums}
+.hm .r>b{text-align:right;font-variant-numeric:tabular-nums}
+.hm .ax{display:grid;grid-template-columns:7.5em repeat(var(--n),minmax(0,1fr)) 3.4em;gap:3px;color:var(--mute);font-size:11px;margin-top:4px}
+.hm .ax span{text-align:center;white-space:nowrap}
+.hm2 .r>i{height:40px;font-size:13px;color:var(--ink)}
+.hm2 .r>i.best{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700}
+</style>
+<section class="band" id="lrgrid">
+  <div class="wrap">
+    <h2>Adam hội tụ ở <span class="k">8/19</span> learning rate, SGD chỉ ở 3/19</h2>
+    <p class="sub">Mỗi ô là một learning rate. Trên Rosenbrock: ô sáng hơn là hội tụ nhanh hơn, ô tối là không hội tụ trong 5000 bước. Trên CIFAR-10: validation accuracy sau 10 epoch.</p>
+    <div class="lrg">
+      <div class="lrb"><h3>Rosenbrock: số bước để f − f* ở lại dưới 10⁻⁴</h3><div class="hm" id="hm1"></div><p class="foot">Vùng hội tụ của SGD nằm sát giới hạn ổn định 1.35×10⁻³ (Prop 4.3).</p></div>
+      <div class="lrb"><h3>CIFAR-10: chọn learning rate</h3><div class="hm hm2" id="hm2"></div><p class="foot">Ô viền vàng là learning rate dùng cho run chính 40 epoch.</p></div>
+    </div>
   </div>
 </section>
 
@@ -253,6 +308,11 @@ button{font:inherit}
 .rank .tr{position:relative;height:10px;background:var(--line);border-radius:5px}
 .rank .tr i{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;transform:translateX(-50%)}
 .rank b{text-align:right;font-variant-numeric:tabular-nums}
+.lead{margin-top:16px}
+.lead p{color:var(--mute);font-size:13px;margin-bottom:6px}
+.lead .st{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px}
+.lead .st i{height:16px;border-radius:2px}
+.lead .ax{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
 .axisn{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-left:calc(7.5em + 10px);margin-right:calc(4em + 10px)}
 </style>
 <section class="band" id="cifar">
@@ -269,6 +329,7 @@ button{font:inherit}
       </div>
       <div class="chart" id="cc"><svg role="img" aria-label="Đường cong theo epoch của năm optimizer"></svg><div class="tip"></div></div>
       <div class="leg" id="cleg"></div>
+      <div class="lead" id="lead"></div>
     </div>
   </div>
 </section>
@@ -353,17 +414,17 @@ const txt = (svg,x,y,s,anchor,fill) => { const t=mk("text",{x,y,"text-anchor":an
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- optimizers (same update rules as the project code) ----------
-function makeOpt(name, lr){
+function makeOpt(name, lr, eps){
   const s = {t:0};
   return p => {                               // p: {x:[...], g:[...]} -> new x
     const g = p.g, x = p.x; s.t++;
     if(name==="sgd"){ s.b = s.b ? s.b.map((b,i)=>0.9*b+g[i]) : g.slice(); return x.map((v,i)=>v-lr*(g[i]+0.9*s.b[i])); }
-    if(name==="adagrad"){ s.G = (s.G||g.map(()=>0)).map((G,i)=>G+g[i]*g[i]); return x.map((v,i)=>v-lr*g[i]/(Math.sqrt(s.G[i])+1e-10)); }
-    if(name==="rmsprop"){ s.v = (s.v||g.map(()=>0)).map((v,i)=>0.99*v+0.01*g[i]*g[i]); return x.map((v,i)=>v-lr*g[i]/(Math.sqrt(s.v[i])+1e-8)); }
+    if(name==="adagrad"){ s.G = (s.G||g.map(()=>0)).map((G,i)=>G+g[i]*g[i]); return x.map((v,i)=>v-lr*g[i]/(Math.sqrt(s.G[i])+(eps??1e-10))); }
+    if(name==="rmsprop"){ s.v = (s.v||g.map(()=>0)).map((v,i)=>0.99*v+0.01*g[i]*g[i]); return x.map((v,i)=>v-lr*g[i]/(Math.sqrt(s.v[i])+(eps??1e-8))); }
     s.m = (s.m||g.map(()=>0)).map((m,i)=>0.9*m+0.1*g[i]);
     s.v = (s.v||g.map(()=>0)).map((v,i)=>0.999*v+0.001*g[i]*g[i]);
     const c1 = 1-0.9**s.t, c2 = 1-0.999**s.t;
-    return x.map((v,i)=>v-lr*(s.m[i]/c1)/(Math.sqrt(s.v[i]/c2)+1e-8));
+    return x.map((v,i)=>v-lr*(s.m[i]/c1)/(Math.sqrt(s.v[i]/c2)+(eps??1e-8)));
   };
 }
 
@@ -507,17 +568,18 @@ opsEl.innerHTML = OPS.map(([k,n,f],i)=>'<button type="button" aria-pressed="'+(i
 const gs = document.getElementById("gs"), gsv = document.getElementById("gsv"), steps2 = document.getElementById("steps2");
 const pick = new Set(["sgd","adam"]);
 opsEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; pick.has(k)?pick.delete(k):pick.add(k); b.setAttribute("aria-pressed",pick.has(k)); drawMech(); }));
+const es = document.getElementById("es"), esv = document.getElementById("esv");
 function steadyStep(k, g){            // step of one coordinate after 2000 steps of a constant gradient g (alpha = 0.01)
-  const st = makeOpt(k, 0.01); let x=[0];
+  const e = +es.value, st = makeOpt(k, 0.01, e<=-8 ? undefined : 10**e); let x=[0];
   for(let t=0;t<2000;t++){ const nx = st({x, g:[g]}); if(t===1999) return Math.abs(nx[0]-x[0]); x = nx; }
 }
 const sup = s => String(s).replace(/-/g,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
 function drawMech(){
-  const e = +gs.value, g = 10**e; gsv.textContent = "10"+sup(e%1?e.toFixed(2):e);
+  const e = +gs.value, g = 10**e; gsv.textContent = "10"+sup(e%1?e.toFixed(2):e); esv.textContent = +es.value<=-8 ? "mặc định" : "10"+sup(+es.value);
   const lo=-7, hi=1, w = v => Math.max(2,(Math.log10(Math.max(v,1e-12))-lo)/(hi-lo)*100);
   steps2.innerHTML = OPS.filter(o=>pick.has(o[0])).map(([k,n])=>{ const st = steadyStep(k,g); return '<div><span>'+n+'</span><span class="tr"><i style="width:'+w(st)+'%;background:'+COL[k]+'"></i></span><b>'+st.toExponential(1)+'</b></div>'; }).join("") + '<p class="foot" style="margin:0">Thang log, α = 0.01, gradient không đổi.</p>';
 }
-gs.addEventListener("input", drawMech); drawMech();
+gs.addEventListener("input", drawMech); es.addEventListener("input", drawMech); drawMech();
 
 // ---------- Wilson: live simulation ----------
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -626,7 +688,7 @@ function drawPar(){
 const roP = new ResizeObserver(drawPar); roP.observe(psvg);
 
 // ---------- dot navigation ----------
-const SECS = [["top","Mở đầu"],["mech","Cơ chế"],["added","Đóng góp"],["saddle","Điểm yên ngựa"],["wilson","Bài Wilson"],["theory","Lý thuyết vs đo"],["cifar","CIFAR-10"],["ablation","Ablation"],["clips","Video"],["end","Kết luận"]];
+const SECS = [["top","Mở đầu"],["mech","Cơ chế"],["added","Đóng góp"],["lrgrid","Learning rate"],["saddle","Điểm yên ngựa"],["wilson","Bài Wilson"],["theory","Lý thuyết vs đo"],["cifar","CIFAR-10"],["ablation","Ablation"],["clips","Video"],["end","Kết luận"]];
 const dots = document.getElementById("dots");
 dots.innerHTML = SECS.map(([id,l])=>'<a href="#'+id+'" aria-label="'+l+'"><span>'+l+'</span></a>').join("");
 const ioD = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ dots.querySelectorAll("a").forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+e.target.id)); } }),{rootMargin:"-45% 0px -50% 0px"});
@@ -672,6 +734,33 @@ csvg.addEventListener("pointermove",ev=>{
 });
 csvg.addEventListener("pointerleave",()=>{ tip.style.opacity=0; if(cg) cg.cur.setAttribute("visibility","hidden"); });
 const roC = new ResizeObserver(drawC); roC.observe(csvg);
+
+// ---------- learning-rate grids ----------
+{
+const LRG = Array.from({length:19},(_,i)=>10**(-4+0.25*i));
+const RS = {sgd:[null,null,3110,1730,826,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+  adagrad:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3734,null],
+  rmsprop:Array(19).fill(null),
+  adam:[null,null,null,null,null,null,null,3844,2763,1971,4787,4849,4825,4932,null,null,null,4863,null]};
+const shade = (c,t) => { const n=parseInt(c.slice(1),16), r=n>>16, g=n>>8&255, b=n&255, m=v=>Math.round(22+(v-22)*t); return "rgb("+m(r)+","+m(g)+","+m(b)+")"; };
+const hm1 = document.getElementById("hm1"); hm1.style.setProperty("--n",19);
+hm1.innerHTML = ["sgd","adagrad","rmsprop","adam"].map(k=>{
+  const v = RS[k], ok = v.filter(x=>x!==null).length;
+  return '<div class="r"><span style="color:'+COL[k]+'">'+NAME[k]+'</span>'+v.map((x,i)=>'<i title="lr = '+LRG[i].toPrecision(3)+(x?': '+x+' bước':': không hội tụ')+'" style="background:'+(x?shade(COL[k],0.45+0.55*(5000-x)/4200):'#16283f')+'"></i>').join("")+'<b>'+ok+'/19</b></div>';
+}).join("") + '<div class="ax"><span></span>'+LRG.map((l,i)=>'<span>'+(i%4===0?'10'+sup(-4+i/4):'')+'</span>').join("")+'<span></span></div>';
+const TUNE = [["sgd",[[0.03,89.40],[0.1,86.60],[0.3,86.68]]],["adagrad",[[0.01,84.76],[0.03,84.56],[0.1,81.10]]],["rmsprop",[[0.0001,85.34],[0.0003,86.96],[0.001,85.82]]],["adam",[[0.0003,88.54],[0.001,89.06],[0.003,86.44]]],["adamw",[[0.0003,88.20],[0.001,88.76],[0.003,88.08]]]];
+const hm2 = document.getElementById("hm2"); hm2.style.setProperty("--n",3);
+hm2.innerHTML = TUNE.map(([k,c])=>{ const best = Math.max(...c.map(z=>z[1]));
+  return '<div class="r"><span style="color:'+COL[k]+'">'+NAME[k]+'</span>'+c.map(([l,a])=>'<i class="'+(a===best?'best':'')+'" title="lr = '+l+'" style="background:'+shade(COL[k],Math.max(0.12,(a-80)/10))+'">'+a.toFixed(1)+'</i>').join("")+'<b style="font-size:12px;color:var(--mute)">'+c.find(z=>z[1]===best)[0]+'</b></div>';
+}).join("") + '<div class="ax"><span></span><span>thấp</span><span>giữa</span><span>cao</span><span>lr</span></div>';
+}
+// ---------- epoch leader strip ----------
+{
+const ks = ["sgd","adagrad","rmsprop","adam","adamw"], key = {sgd:"final_sgd_nesterov",adagrad:"final_adagrad",rmsprop:"final_rmsprop",adam:"final_adam",adamw:"final_adamw"};
+const L = Array.from({length:40},(_,e)=>ks.reduce((a,b)=>H[key[b]].test_acc[e]>H[key[a]].test_acc[e]?b:a));
+const cnt = k => L.filter(x=>x===k).length;
+document.getElementById("lead").innerHTML = '<p>Optimizer dẫn đầu test accuracy ở từng epoch: AdamW '+cnt("adamw")+' epoch, SGD '+cnt("sgd")+' epoch (gồm 12 epoch cuối), Adagrad '+cnt("adagrad")+'.</p><div class="st">'+L.map((k,e)=>'<i title="epoch '+(e+1)+': '+NAME[k]+'" style="background:'+COL[k]+'"></i>').join("")+'</div><div class="ax"><span>epoch 1</span><span>20</span><span>40</span></div>';
+}
 document.getElementById("cplay").addEventListener("click",()=>{
   if(reduce){ cupto=40; drawC(); return; }
   cupto = 1; const t0 = performance.now();
