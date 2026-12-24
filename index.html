@@ -85,6 +85,48 @@ button{font:inherit}
 <nav class="dots" id="dots" aria-label="Các phần"></nav>
 
 <style>
+.rq{background:linear-gradient(180deg,var(--bg) 0%,var(--deep) 100%)}
+.rqh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.rqg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:1000px){.rqg{grid-template-columns:minmax(0,1fr)}}
+.rqc{background:var(--panel);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.rqc .lb{display:flex;align-items:center;gap:10px}
+.rqc .lb b{font-size:13px;letter-spacing:.06em;color:#06202a;background:var(--teal);border-radius:6px;padding:3px 8px}
+.rqc .lb span{font-weight:700;font-size:17px}
+.rqc>p{color:#c9d7e4;font-size:15px;margin-bottom:4px}
+.q{border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.q[open]{border-color:var(--teal)}
+.q summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;min-height:44px}
+.q summary::-webkit-details-marker{display:none}
+.q summary::before{content:"+";color:var(--teal);font-weight:800;font-size:18px;line-height:1.2;flex:none;width:12px}
+.q[open] summary::before{content:"−"}
+.q .qt{flex:1;font-size:14.5px;line-height:1.45}
+.q .bp{flex:none;font-size:11px;color:var(--gold);border:1px solid #5e4c1d;border-radius:999px;padding:2px 8px;margin-top:2px;white-space:nowrap}
+.q .qa{padding:0 14px 14px 36px}
+.q .qa p{color:var(--mute);font-size:14px}
+.q .qa a{display:inline-block;margin-top:8px;color:var(--teal);font-size:13px;text-decoration:none}
+.q .qa a:hover{text-decoration:underline}
+.q summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
+.rqb{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:15px}
+</style>
+<section class="band rq" id="rq">
+  <div class="wrap">
+    <div class="rqh">
+      <div>
+        <h2>Câu hỏi nghiên cứu</h2>
+        <p class="sub">Hai paper gốc trả lời “Adam là gì” và “Adam có thể generalise kém hơn”. Nhóm đặt thêm các câu hỏi sau và trả lời từng câu bằng lý thuyết lẫn thực nghiệm.</p>
+      </div>
+      <button type="button" class="rqb" id="rqall">Mở tất cả câu trả lời</button>
+    </div>
+    <div class="rqg">
+      <div class="rqc"><div class="lb"><b>RQ1</b><span>Tối ưu</span></div><p>Adaptive có thật sự đi nhanh hơn qua thung lũng hẹp và điểm yên ngựa không?</p><details class="q"><summary><span class="qt">Khi độ lệch ban đầu khỏi điểm yên ngựa nhỏ dần, mỗi optimizer cần thêm bao nhiêu bước để thoát?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>SGD cần thêm khoảng 497 bước mỗi lần độ lệch giảm 100 lần (α = 10⁻³), đúng như công thức dự đoán 496.9. Adam gần như không đổi: 329 bước ở mọi độ lệch.</p><a href="#saddle">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Vì sao SGD chỉ hội tụ trong một khoảng learning rate hẹp trên Rosenbrock?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Momentum Nesterov chỉ ổn định khi α < 1.35×10⁻³ (λ_max ≈ 1001.6). SGD hội tụ ở 3/19 learning rate, Adam ở 8/19.</p><a href="#lrgrid">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Độ lớn gradient có làm thay đổi độ dài bước của Adam không?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Không: bước của Adam bất biến khi nhân gradient với một hằng số (Prop 4.1), trừ khi |g| nhỏ hơn nhiều so với ε, lúc đó Adam trở lại giống SGD.</p><a href="#mech">Xem kết quả ↓</a></div></details></div>
+      <div class="rqc"><div class="lb"><b>RQ2</b><span>Implicit bias</span></div><p>Train loss bằng 0 như nhau, vì sao nghiệm lại khác nhau?</p><details class="q"><summary><span class="qt">Có tính trước được SGD sẽ hội tụ tới nghiệm nào không?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Có. Nhóm đưa ra công thức đóng cho nghiệm min-norm: w₁ = 0.836, đo được 0.841.</p><a href="#theory">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Decoupled weight decay (AdamW) có giúp thoát khỏi nghiệm kém của Adam không?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Không. Nhóm chứng minh AdamW cũng nằm trên tia sign(Xᵀy), nên vẫn cho test error khoảng 12%.</p><a href="#wilson">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Kết quả có phụ thuộc vào một dataset ngẫu nhiên may mắn không?</span></summary><div class="qa"><p>Không. Trên 20 dataset: SGD 0%, adaptive 12.2% ± 1.1%, sát giá trị lý thuyết 12.5%. Bấm “Dataset mới” để thử trực tiếp.</p><a href="#wilson">Xem kết quả ↓</a></div></details></div>
+      <div class="rqc"><div class="lb"><b>RQ3</b><span>Mạng sâu</span></div><p>Trên ResNet-18 / CIFAR-10, khoảng cách generalisation còn lớn không và do đâu?</p><details class="q"><summary><span class="qt">Khi mỗi optimizer được chọn learning rate riêng, SGD còn hơn Adam bao nhiêu?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Chỉ 0.5–1 điểm: SGD 93.54%, AdamW 92.98%, Adam 92.64%, nhỏ hơn nhiều so với 12 điểm ở bài toán tuyến tính.</p><a href="#cifar">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Adam thua ngay từ đầu hay chỉ ở cuối quá trình train?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Chỉ ở cuối: AdamW dẫn đầu 20/40 epoch, SGD vượt lên và dẫn suốt 12 epoch cuối.</p><a href="#cifar">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Minimum phẳng hơn có luôn generalise tốt hơn không?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Không. AdamW có λ_max thấp nhất (9.7) nhưng không chính xác nhất. Với BatchNorm, λ_max phụ thuộc norm trọng số (Lemma 4.10), nên không so sánh trực tiếp được.</p><a href="#ablation">Xem kết quả ↓</a></div></details><details class="q"><summary><span class="qt">Yếu tố nào ảnh hưởng nhiều nhất: optimizer, weight decay, ε hay augmentation?</span><span class="bp">ngoài paper</span></summary><div class="qa"><p>Augmentation: tắt đi làm giảm 5.3 điểm (Adam) và 6.5 điểm (SGD). Bỏ weight decay không đổi accuracy nhưng norm tăng gần 7 lần; ε = 0.1 chỉ thêm 0.1 điểm.</p><a href="#ablation">Xem kết quả ↓</a></div></details></div>
+    </div>
+  </div>
+</section>
+
+<style>
 .mech .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
 @media(max-width:900px){.mech .wrap{grid-template-columns:minmax(0,1fr)}}
 .eq{font-size:clamp(20px,2.4vw,28px);margin:18px 0 6px;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;letter-spacing:.01em}
@@ -688,7 +730,7 @@ function drawPar(){
 const roP = new ResizeObserver(drawPar); roP.observe(psvg);
 
 // ---------- dot navigation ----------
-const SECS = [["top","Mở đầu"],["mech","Cơ chế"],["added","Đóng góp"],["lrgrid","Learning rate"],["saddle","Điểm yên ngựa"],["wilson","Bài Wilson"],["theory","Lý thuyết vs đo"],["cifar","CIFAR-10"],["ablation","Ablation"],["clips","Video"],["end","Kết luận"]];
+const SECS = [["top","Mở đầu"],["rq","Câu hỏi"],["mech","Cơ chế"],["added","Đóng góp"],["lrgrid","Learning rate"],["saddle","Điểm yên ngựa"],["wilson","Bài Wilson"],["theory","Lý thuyết vs đo"],["cifar","CIFAR-10"],["ablation","Ablation"],["clips","Video"],["end","Kết luận"]];
 const dots = document.getElementById("dots");
 dots.innerHTML = SECS.map(([id,l])=>'<a href="#'+id+'" aria-label="'+l+'"><span>'+l+'</span></a>').join("");
 const ioD = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ dots.querySelectorAll("a").forEach(a=>a.classList.toggle("on", a.getAttribute("href")==="#"+e.target.id)); } }),{rootMargin:"-45% 0px -50% 0px"});
@@ -760,6 +802,14 @@ const ks = ["sgd","adagrad","rmsprop","adam","adamw"], key = {sgd:"final_sgd_nes
 const L = Array.from({length:40},(_,e)=>ks.reduce((a,b)=>H[key[b]].test_acc[e]>H[key[a]].test_acc[e]?b:a));
 const cnt = k => L.filter(x=>x===k).length;
 document.getElementById("lead").innerHTML = '<p>Optimizer dẫn đầu test accuracy ở từng epoch: AdamW '+cnt("adamw")+' epoch, SGD '+cnt("sgd")+' epoch (gồm 12 epoch cuối), Adagrad '+cnt("adagrad")+'.</p><div class="st">'+L.map((k,e)=>'<i title="epoch '+(e+1)+': '+NAME[k]+'" style="background:'+COL[k]+'"></i>').join("")+'</div><div class="ax"><span>epoch 1</span><span>20</span><span>40</span></div>';
+}
+
+// ---------- research questions: open all ----------
+{
+const b = document.getElementById("rqall"), ds = [...document.querySelectorAll("#rq details")];
+const sync = () => { b.textContent = ds.every(d=>d.open) ? "Thu gọn tất cả" : "Mở tất cả câu trả lời"; };
+b.addEventListener("click",()=>{ const open = !ds.every(d=>d.open); ds.forEach(d=>d.open=open); sync(); });
+ds.forEach(d=>d.addEventListener("toggle",sync));
 }
 document.getElementById("cplay").addEventListener("click",()=>{
   if(reduce){ cupto=40; drawC(); return; }
